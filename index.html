@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Richa Jha — Data Science Portfolio</title>
+<meta name="description" content="Machine learning portfolio: customer churn classification and salary prediction from job-posting text using transformer embeddings.">
+<style>
+:root{
+  --bg:#ffffff; --surface:#f8fafc; --surface-2:#f1f5f9;
+  --text:#0f172a; --text-dim:#475569; --text-faint:#64748b;
+  --border:#e2e8f0; --accent:#2563eb; --accent-soft:#dbeafe;
+  --green:#16a34a; --green-soft:#dcfce7; --purple:#7c3aed; --red:#dc2626;
+  --shadow:0 1px 3px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.05);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120; --surface:#111a2e; --surface-2:#16213a;
+    --text:#e8eefc; --text-dim:#a4b3cd; --text-faint:#7d8ca8;
+    --border:#22304d; --accent:#60a5fa; --accent-soft:#152744;
+    --green:#4ade80; --green-soft:#12301f; --purple:#a78bfa; --red:#f87171;
+    --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120; --surface:#111a2e; --surface-2:#16213a;
+  --text:#e8eefc; --text-dim:#a4b3cd; --text-faint:#7d8ca8;
+  --border:#22304d; --accent:#60a5fa; --accent-soft:#152744;
+  --green:#4ade80; --green-soft:#12301f; --purple:#a78bfa; --red:#f87171;
+  --shadow:0 1px 3px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:940px;margin:0 auto;padding:0 22px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;
+  background:var(--surface-2);padding:.13em .42em;border-radius:4px}
+
+/* ---------- header ---------- */
+header{padding:74px 0 46px;border-bottom:1px solid var(--border)}
+.eyebrow{color:var(--accent);font-weight:650;font-size:.8rem;letter-spacing:.09em;
+  text-transform:uppercase;margin:0 0 12px}
+h1{margin:0 0 14px;font-size:clamp(2.1rem,5.5vw,3.1rem);line-height:1.1;letter-spacing:-.022em;font-weight:700}
+.lede{margin:0 0 26px;font-size:1.12rem;color:var(--text-dim);max-width:63ch}
+.meta{display:flex;flex-wrap:wrap;gap:9px}
+.chip{background:var(--surface);border:1px solid var(--border);border-radius:999px;
+  padding:6px 14px;font-size:.845rem;color:var(--text-dim)}
+.chip strong{color:var(--text);font-weight:650}
+
+/* ---------- sections ---------- */
+section{padding:56px 0;border-bottom:1px solid var(--border)}
+h2{margin:0 0 8px;font-size:1.62rem;letter-spacing:-.015em;font-weight:700}
+.sub{margin:0 0 30px;color:var(--text-faint);font-size:.95rem}
+h3{margin:30px 0 10px;font-size:1.06rem;font-weight:650}
+
+/* ---------- project ---------- */
+.project{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:30px;margin-bottom:30px;box-shadow:var(--shadow)}
+.project-head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;
+  justify-content:space-between;margin-bottom:6px}
+.project h3{margin:0;font-size:1.32rem;letter-spacing:-.012em}
+.tag{font-size:.74rem;font-weight:650;letter-spacing:.05em;text-transform:uppercase;
+  padding:5px 11px;border-radius:6px;white-space:nowrap}
+.tag.cls{background:var(--accent-soft);color:var(--accent)}
+.tag.reg{background:var(--green-soft);color:var(--green)}
+.project > p{color:var(--text-dim);margin:0 0 20px}
+
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:11px;margin:20px 0}
+.metric{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:13px 14px}
+.metric .v{font-size:1.42rem;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.metric .k{font-size:.71rem;color:var(--text-faint);text-transform:uppercase;
+  letter-spacing:.055em;margin-top:3px}
+
+.insight{border-left:3px solid var(--accent);background:var(--bg);
+  padding:15px 18px;border-radius:0 9px 9px 0;margin:22px 0}
+.insight .label{font-size:.72rem;font-weight:700;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--accent);margin-bottom:5px}
+.insight p{margin:0;font-size:.95rem;color:var(--text-dim)}
+.insight strong{color:var(--text)}
+
+figure{margin:22px 0 0}
+figure img{width:100%;height:auto;display:block;border:1px solid var(--border);
+  border-radius:10px;background:#fff}
+figcaption{margin-top:9px;font-size:.845rem;color:var(--text-faint)}
+
+.scroll{overflow-x:auto;margin:18px 0;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:.895rem;min-width:430px}
+th,td{text-align:left;padding:9px 13px;border-bottom:1px solid var(--border)}
+th{font-weight:650;color:var(--text-faint);font-size:.775rem;
+  text-transform:uppercase;letter-spacing:.05em}
+tbody tr:last-child td{border-bottom:none}
+tr.best td{background:var(--accent-soft);font-weight:600}
+tr.best td:first-child{border-radius:7px 0 0 7px}
+tr.best td:last-child{border-radius:0 7px 7px 0}
+
+.stack{display:flex;flex-wrap:wrap;gap:7px;margin:20px 0 0}
+.pill{font-size:.79rem;background:var(--surface-2);border:1px solid var(--border);
+  border-radius:6px;padding:4px 10px;color:var(--text-dim)}
+.links{display:flex;flex-wrap:wrap;gap:11px;margin-top:22px}
+.btn{display:inline-block;padding:9px 17px;border-radius:8px;font-size:.9rem;font-weight:600}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.primary:hover{opacity:.9;text-decoration:none}
+.btn.ghost{border:1px solid var(--border);color:var(--text)}
+.btn.ghost:hover{background:var(--surface-2);text-decoration:none}
+
+/* ---------- skills / about ---------- */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:26px}
+.cols h3{margin-top:0}
+.cols ul{margin:0;padding-left:19px;color:var(--text-dim);font-size:.93rem}
+.cols li{margin-bottom:5px}
+.about p{color:var(--text-dim);max-width:70ch}
+footer{padding:38px 0 60px;color:var(--text-faint);font-size:.885rem}
+footer a{color:var(--text-dim)}
+@media(max-width:560px){
+  header{padding:52px 0 36px}
+  .project{padding:22px 18px}
+  section{padding:44px 0}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="eyebrow">Data Science &amp; Machine Learning</p>
+    <h1>Richa Jha</h1>
+    <p class="lede">
+      Statistics graduate building end-to-end machine learning systems — from messy
+      raw data through model selection to the decision the model is actually meant
+      to support.
+    </p>
+    <div class="meta">
+      <span class="chip"><strong>BSc Statistics</strong> · CGPA 8.65</span>
+      <span class="chip"><strong>2nd Rank</strong> in department</span>
+      <span class="chip">St. Xavier's College, Ranchi</span>
+      <span class="chip">Python · SQL · scikit-learn</span>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>Projects</h2>
+    <p class="sub">Two end-to-end problems: one classification, one regression. Every number below is measured on a held-out test set.</p>
+
+    <!-- ============ PROJECT 1 ============ -->
+    <article class="project">
+      <div class="project-head">
+        <h3>Customer Churn Prediction</h3>
+        <span class="tag cls">Classification</span>
+      </div>
+      <p>
+        Predicting which telecom customers are about to leave — and deciding
+        <em>who to actually call</em>, given that a retention offer is cheap and a
+        lost customer is not.
+      </p>
+
+      <div class="metrics">
+        <div class="metric"><div class="v">0.847</div><div class="k">ROC-AUC</div></div>
+        <div class="metric"><div class="v">0.660</div><div class="k">PR-AUC</div></div>
+        <div class="metric"><div class="v">96%</div><div class="k">Churners caught</div></div>
+        <div class="metric"><div class="v">31%</div><div class="k">Cost reduction</div></div>
+      </div>
+
+      <div class="insight">
+        <div class="label">Key insight</div>
+        <p>
+          The default 0.5 threshold silently assumes a missed churner and a wasted
+          offer cost the same. They don't — roughly <strong>$500 vs $50</strong>.
+          Optimising the cutoff against that ratio moves it to <strong>0.195</strong>,
+          lifting recall from 0.81 to <strong>0.96</strong> and cutting expected
+          retention cost from $50,450 to <strong>$34,650</strong> on 1,409 customers.
+          Same model, same predictions — a better decision rule.
+        </p>
+      </div>
+
+      <figure>
+        <img src="assets/churn/threshold_sweep.png" alt="Expected cost against decision threshold, with recall and precision overlaid. Cost is minimised at a threshold of 0.20, well below the default 0.50.">
+        <figcaption>Expected cost bottoms out at 0.195, far from the default 0.5.</figcaption>
+      </figure>
+
+      <h3>Model comparison</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Model</th><th>CV ROC-AUC</th><th>Test ROC-AUC</th><th>Test PR-AUC</th></tr></thead>
+          <tbody>
+            <tr class="best"><td>XGBoost (deployed)</td><td>0.8493 ± 0.011</td><td>0.8466</td><td>0.6603</td></tr>
+            <tr><td>LightGBM</td><td>0.8474 ± 0.011</td><td>0.8490</td><td>0.6673</td></tr>
+            <tr><td>Logistic Regression</td><td>0.8472 ± 0.012</td><td>0.8462</td><td>0.6535</td></tr>
+            <tr><td>Random Forest</td><td>0.8441 ± 0.011</td><td>0.8438</td><td>0.6475</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:.9rem;color:var(--text-faint);margin:0">
+        All four sit within 0.005 AUC. Before tuning, logistic regression beat every
+        tree ensemble — worth saying out loud, because it means a 60-config search
+        bought about +0.007 AUC over a one-line model.
+      </p>
+
+      <figure>
+        <img src="assets/churn/shap_summary.png" alt="SHAP summary plot ranking features by impact on churn probability. Month-to-month contract dominates, followed by tenure and fibre-optic internet.">
+        <figcaption>Month-to-month contracts dominate at twice the next feature, then short tenure, fibre-optic internet, and electronic-cheque payment.</figcaption>
+      </figure>
+
+      <div class="stack">
+        <span class="pill">scikit-learn</span><span class="pill">XGBoost</span>
+        <span class="pill">LightGBM</span><span class="pill">SHAP</span>
+        <span class="pill">Cost-sensitive learning</span><span class="pill">RandomizedSearchCV</span>
+      </div>
+      <div class="links">
+        <a class="btn primary" href="https://github.com/richajha-01/customer-churn-prediction">View code</a>
+        <a class="btn ghost" href="https://github.com/richajha-01/customer-churn-prediction#readme">Read the write-up</a>
+      </div>
+    </article>
+
+    <!-- ============ PROJECT 2 ============ -->
+    <article class="project">
+      <div class="project-head">
+        <h3>Salary Prediction from Job-Posting Text</h3>
+        <span class="tag reg">Regression · NLP</span>
+      </div>
+      <p>
+        Predicting the advertised salary of a data role from the <em>prose of the
+        advert</em>, using a frozen pretrained sentence-transformer
+        (<code>all-mpnet-base-v2</code>) as a feature extractor alongside structured
+        metadata.
+      </p>
+
+      <div class="metrics">
+        <div class="metric"><div class="v">0.544</div><div class="k">Test R²</div></div>
+        <div class="metric"><div class="v">$17.3k</div><div class="k">MAE</div></div>
+        <div class="metric"><div class="v">17.9%</div><div class="k">MAPE</div></div>
+        <div class="metric"><div class="v">74.3%</div><div class="k">Within 25%</div></div>
+      </div>
+
+      <div class="insight">
+        <div class="label">Key insight — the data, not the model</div>
+        <p>
+          The first version scored <strong>R² 0.08</strong>. The fix wasn't a better
+          model: 48% of labelled rows were <strong>Upwork freelance gigs</strong> —
+          self-set hourly rates annualised ×2080 as though a side contract were a
+          full-time job. Job-board identity alone predicted salary at R² 0.122, so
+          the model was largely learning <em>which website posted the ad</em>.
+          Excluding freelance marketplaces took R² from <strong>0.07 to 0.41</strong>
+          — by deleting half the data.
+        </p>
+      </div>
+
+      <div class="insight">
+        <div class="label">Key insight — match the model to the geometry</div>
+        <p>
+          Transformer embeddings fed to a boosted tree as PCA components
+          <strong>lost to plain TF-IDF</strong> (0.435 vs 0.491). That's structural:
+          a tree splits one axis at a time, and a PCA component is a dense rotation
+          of 768 correlated dimensions. Routing the embeddings through
+          <strong>Ridge instead</strong> — which reaches R² 0.327 on the vectors
+          alone — and handing the trees its out-of-fold prediction as a single column
+          beat both. <strong>One column beat 128.</strong>
+        </p>
+      </div>
+
+      <figure>
+        <img src="assets/salary/ablation.png" alt="Horizontal bar chart of cross-validated R-squared for six feature configurations. Tabular plus TF-IDF plus the ridge-stacked embedding column scores highest.">
+        <figcaption>What each feature block is worth, measured rather than assumed.</figcaption>
+      </figure>
+
+      <h3>Cohort experiment</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Cohort</th><th>n</th><th>Tabular</th><th>+ TF-IDF</th><th>+ Embeddings</th></tr></thead>
+          <tbody>
+            <tr><td>All postings</td><td>3,751</td><td>0.073</td><td>0.167</td><td>0.156</td></tr>
+            <tr class="best"><td>Excluding freelance</td><td>1,965</td><td>0.413</td><td>0.491</td><td>0.465</td></tr>
+            <tr><td>Yearly-quoted only</td><td>1,139</td><td>0.445</td><td>0.544</td><td>0.497</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure>
+        <img src="assets/salary/predicted_vs_actual.png" alt="Scatter plot of predicted against actual salary with a plus-or-minus 25 percent band, beside a residual plot showing errors widening at both tails.">
+        <figcaption>Accurate in the dense middle (12% error at $90–120k), degrading at both tails — textbook regression to the mean.</figcaption>
+      </figure>
+
+      <div class="stack">
+        <span class="pill">sentence-transformers</span><span class="pill">PyTorch (CUDA)</span>
+        <span class="pill">XGBoost</span><span class="pill">TF-IDF + SVD</span>
+        <span class="pill">Model stacking</span><span class="pill">Leakage control</span>
+      </div>
+      <div class="links">
+        <a class="btn primary" href="https://github.com/richajha-01/salary-prediction-nlp">View code</a>
+        <a class="btn ghost" href="https://github.com/richajha-01/salary-prediction-nlp#readme">Read the write-up</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Skills</h2>
+    <p class="sub">What I reached for on the projects above.</p>
+    <div class="cols">
+      <div>
+        <h3>Languages &amp; tools</h3>
+        <ul>
+          <li>Python — pandas, NumPy</li>
+          <li>SQL</li>
+          <li>Excel</li>
+          <li>Git &amp; GitHub</li>
+          <li>Jupyter</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Machine learning</h3>
+        <ul>
+          <li>scikit-learn pipelines</li>
+          <li>XGBoost, LightGBM</li>
+          <li>Cross-validation &amp; tuning</li>
+          <li>Class imbalance handling</li>
+          <li>SHAP explainability</li>
+          <li>sentence-transformers</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Statistics</h3>
+        <ul>
+          <li>Hypothesis testing</li>
+          <li>Regression analysis</li>
+          <li>Probability distributions</li>
+          <li>Experimental design</li>
+          <li>Variance decomposition</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="about">
+  <div class="wrap">
+    <h2>About</h2>
+    <p>
+      I graduated in Statistics from St. Xavier's College, Ranchi with a CGPA of
+      8.65, finishing second in my department. What draws me to machine learning is
+      the part that isn't the algorithm: deciding what the target should be, noticing
+      when a dataset is quietly lying to you, and choosing the operating point that
+      matches what the decision actually costs.
+    </p>
+    <p>
+      Both projects here have a moment where that mattered more than the model —
+      a threshold chosen on business cost rather than convention, and a target
+      contaminated by freelance gig rates that no amount of tuning would have fixed.
+    </p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>
+      Built with Python, scikit-learn and sentence-transformers.
+      Source on <a href="https://github.com/richajha-01">GitHub</a>.
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
